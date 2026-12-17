@@ -1,0 +1,226 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 用户信息表
+model User {
+    id              String      @id @default(cuid())
+    name            String?
+    email           String?     @unique
+    emailVerified   DateTime?   @map("email_verified") @db.Timestamptz(3)
+    passwordHash    String?     @map("password_hash")
+    image           String?
+    phone           String?
+    status          Int         @default(1) @db.SmallInt
+    createdAt       DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+
+    accounts        Account[]
+    sessions        Session[]
+
+    @@map("users")
+}
+
+model Account {
+    id                  String      @id @default(cuid())
+    userId              String      @map("user_id")
+    type                String
+    provider            String
+    providerAccountId   String      @map("provider_account_id")
+    refresh_token       String?
+    access_token        String?
+    expires_at          Int?
+    token_type          String?
+    scope               String?
+    id_token            String?
+    session_state       String?
+
+    user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("accounts")
+    @@unique([provider, providerAccountId])
+}
+
+model Session {
+    id              String      @id @default(cuid())
+    sessionToken    String      @unique @map("session_token")
+    userId          String      @map("user_id")
+    expires         DateTime    @db.Timestamptz(3)
+
+    user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("sessions")
+}
+
+model VerificationToken {
+    identifier      String
+    token           String
+    expires         DateTime    @db.Timestamptz(3)
+
+    @@map("verification_tokens")
+    @@unique([identifier, token])
+}
+
+// 商户资料：每个用户最多一家，slug 用于商户主页访问
+model Shop {
+    id              String      @id @default(cuid())
+    userId          String      @unique @map("user_id")
+    slug            String      @unique
+    name            String
+    description     String?
+    phone           String?
+    email           String?
+    address         String?
+    logo            String?
+    banner          String?
+    isActived       Boolean     @default(false) @map("is_actived")
+    createdAt       DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+    updatedAt       DateTime    @default(now()) @db.Timestamptz(3) @map("updated_at")
+
+    @@map("shops")
+}
+
+// 美容师
+model Groomer {
+    id              String      @id @default(cuid())
+    shopId          String      @map("shop_id")
+    name            String
+    image           String?
+    bio             String
+    phone           String?
+    email           String?
+    isActived       Boolean     @default(true) @map("is_actived")
+
+    @@map("groomers")
+    @@index([shopId])
+}
+
+// 服务项目
+model Service {
+    id              String      @id @default(cuid())
+    shopId          String      @map("shop_id")
+    name            String
+    description     String?
+    price           Decimal     @default(0.0) @db.Decimal(10, 2)
+    currency        String      @default("USD")
+    durationMinutes Int         @map("duration_minutes")
+    sortOrder       Int         @default(0) @map("sort_order")
+    isActived       Boolean     @default(true) @map("is_actived")
+
+    @@map("services")
+    @@index([shopId])
+}
+
+// 美容师 ↔ 服务项目
+model GroomerService {
+    groomerId       String      @map("groomer_id")
+    serviceId       String      @map("service_id")
+
+    @@map("groomer_services")
+    @@id([groomerId, serviceId])
+    @@index([serviceId])
+}
+
+// 常规营业时间（周循环）
+model BusinessTime {
+    id              String      @id @default(cuid())
+    shopId          String      @map("shop_id")
+    weekday         Int         @db.SmallInt
+    startTime       DateTime    @db.Time(0) @map("start_time")
+    endTime         DateTime    @db.Time(0) @map("end_time")
+
+    @@map("business_time")
+    @@index([shopId])
+}
+
+enum BusinessOverrideType {
+    CLOSED  // 休息
+    OPEN    // 营业
+}
+
+// 调整营业时间（假期 / 临时调整）
+model BusinessTimeOverride {
+    id              String      @id @default(cuid())
+    shopId          String      @map("shop_id")
+    type            BusinessOverrideType @default(OPEN)  
+    overrideDate    DateTime    @db.Date @map("override_date") 
+    startTime       DateTime    @db.Time(0) @map("start_time")
+    endTime         DateTime    @db.Time(0) @map("end_time")
+    reason          String?
+
+    @@map("business_time_overrides")
+    @@index([shopId])
+}
+
+// 美容师排班（周循环）
+model GroomerSchedule {
+    id              String      @id @default(cuid())
+    groomerId       String      @map("groomer_id")
+    weekday         Int         @db.SmallInt
+    startTime       DateTime    @db.Time(0) @map("start_time")
+    endTime         DateTime    @db.Time(0) @map("end_time")
+
+    @@map("groomer_schedules")
+    @@index([groomerId])
+}
+
+enum ScheduleOverrideType {
+    ACTIVE  // 调班
+    AWAY    // 休息
+}
+
+// 调整美容师排班（请假 / 调班 临时调整）
+model ScheduleOverride {
+    id              String      @id @default(cuid())
+    groomerId       String      @map("groomer_id")
+    type            ScheduleOverrideType @default(ACTIVE)  
+    overrideDate    DateTime    @db.Date @map("override_date") 
+    startTime       DateTime    @db.Time(0) @map("start_time")
+    endTime         DateTime    @db.Time(0) @map("end_time")
+    reason          String?
+
+    @@map("schedule_overrides")
+    @@index([groomerId])
+}
+
+enum BookingStatus {
+    PENDING     // 已预约
+    CANCELLED   // 已取消
+    COMPLETED   // 已完成
+    CLOSED      // 已关闭（失约后关闭）
+}
+
+// 预约记录表
+model Booking {
+    id              String      @id @default(cuid())
+    shopId          String      @map("shop_id")
+    serviceId       String      @map("service_id")
+    groomerId       String      @map("groomer_id")
+    userId          String      @map("user_id")
+    userName        String      @map("user_name")
+    userPhone       String?     @map("user_phone")
+    userEmail       String?     @map("user_email")
+    note            String?
+    serviceName     String      @map("service_name")
+    price           Decimal     @default(0.0) @db.Decimal(10, 2)
+    currency        String      @default("USD")
+    startAt         DateTime    @db.Timestamptz(3) @map("start_at")
+    endAt           DateTime    @db.Timestamptz(3) @map("end_at")
+    status          BookingStatus @default(PENDING)
+    createdAt       DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+    updatedAt       DateTime    @default(now()) @db.Timestamptz(3) @map("updated_at")
+
+    @@map("bookings")
+    @@index([shopId, createdAt])
+    @@index([groomerId])
+    @@index([userId, createdAt])
+}
