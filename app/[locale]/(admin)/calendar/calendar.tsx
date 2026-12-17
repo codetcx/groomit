@@ -1,12 +1,12 @@
 'use client'
 
+import clsx from "clsx";
+import Avatar from "@/components/avatar";
+import Bookings from "./booking";
 import { useCallback, useEffect, useState } from "react";
 import { calculateDateTop, isSameDay, formatTime } from "./helper";
 import { useDragScroll } from "@/hooks/drag-scroll";
 import { GroomerBase, BookingBase } from "@/lib/schema";
-import clsx from "clsx";
-import Avatar from "@/components/avatar";
-import Bookings from "./booking";
 import { useInterval } from "@/hooks/interval";
 
 export default function Calendar({ date, groomers, bookings }: {
@@ -37,7 +37,7 @@ export default function Calendar({ date, groomers, bookings }: {
     }, []);
 
     return (
-        <div ref={ref} className={clsx("bg-background border border-border h-200 select-none no-scrollbar overflow-auto [--time-axis-width:80px] overscroll-contain", isDragging ? 'cursor-grabbing' : 'cursor-grab')}>
+        <div ref={ref} className={clsx("h-180 select-none no-scrollbar overflow-auto [--time-axis-width:80px] overscroll-contain", isDragging ? 'cursor-grabbing' : 'cursor-grab')}>
             <div className="relative min-w-max">
                 <div className="sticky top-0 z-30 flex items-stretch bg-background shadow-sm">
                     <div className="sticky left-0 z-40 bg-background w-(--time-axis-width) shrink-0 border-r border-border" />

@@ -1,7 +1,6 @@
 import { Prisma } from "@/prisma/generated/client";
-import type { 
-    Shop,
-    Groomer
+import type {
+    Shop
 } from "@/prisma/generated/browser";
 
 export enum UserStatus {
@@ -9,18 +8,6 @@ export enum UserStatus {
     BLOCKED = 0,
     NORMAL = 1
 }
-
-export const userSelect = {
-    id: true,
-    name: true,
-    email: true,
-    emailVerified: true,
-    image: true,
-    phone: true,
-    createdAt: true
-} as const;
-
-export type UserDTO = Prisma.UserGetPayload<{ select: typeof userSelect }>;
 
 export type ShopDTO = Omit<Shop, 'userId'>;
 
@@ -36,8 +23,6 @@ export const bookingSelect = {
 } as const;
 
 export type BookingBase = Prisma.BookingGetPayload<{ select: typeof bookingSelect }>;
-
-export type GroomerDTO = Omit<Groomer, 'shopId'>;
 
 export const groomerSelect = {
     id: true,

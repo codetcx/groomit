@@ -5,7 +5,9 @@ import { auth } from "@/lib/auth";
 import { LocaleData } from "@/locales/i18n";
 
 const AUTH_ROUTE = '/login';
-const PROTECTED_ROUTES = ['/dashboard', '/profile'];
+const PROTECTED_ROUTES = [
+    '/dashboard', '/bookings', '/calendar', '/groomers', '/services', '/settings', '/stats'
+];
 
 const intlMiddleware = createMiddleware(routing);
 
