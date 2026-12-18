@@ -5,7 +5,7 @@ import StartButton from "./start-btn";
 export default function Banner() {
 
     return (
-        <div className="relative select-none overflow-hidden pt-36 md:pt-40 md:pb-24 xl:pt-52 xl:pb-24 page">
+        <div className="relative select-none overflow-hidden pt-20 md:pt-24 md:pb-24 xl:pt-32 xl:pb-24 page">
             <div className="xl:min-h-152 flex flex-col gap-12 md:gap-36 xl:gap-64 pb-20 md:pb-0">
                 <h1 className="text-5xl md:text-6xl xl:text-7xl font-bold font-momo xl:max-w-lg uppercase">
                     Smarter wellness everyday

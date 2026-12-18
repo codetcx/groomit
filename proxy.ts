@@ -6,7 +6,9 @@ import { LocaleData } from "@/locales/i18n";
 
 const AUTH_ROUTE = '/login';
 const PROTECTED_ROUTES = [
-    '/dashboard', '/bookings', '/calendar', '/groomers', '/services', '/settings', '/stats'
+    '/dashboard', '/bookings', '/calendar', 
+    '/groomers', '/services', '/settings', 
+    '/stats', '/user', '/user/profile', '/boarding'
 ];
 
 const intlMiddleware = createMiddleware(routing);
@@ -29,7 +31,7 @@ export default auth((request) => {
     }
 
     const isProtectedRoute = PROTECTED_ROUTES.some((route) =>
-        pathname.includes(route)
+        pathname.endsWith(route)
     );
 
     if (!request.auth && isProtectedRoute) {

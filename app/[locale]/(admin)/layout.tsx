@@ -1,6 +1,7 @@
 import AdminLayout from "@/components/admin/layout";
-import { getUserShop } from "@/lib/data/shop";
+import { getShopByUserId } from "@/lib/data/shop";
 import { requireUser } from "@/lib/auth";
+import { redirect } from "@/locales/navigation";
 
 export default async function Layout({ children, params }: Readonly<{
     children: React.ReactNode;
@@ -8,7 +9,11 @@ export default async function Layout({ children, params }: Readonly<{
 }>) {
     const { locale } = await params;
     const user = await requireUser(locale);
-    const shop = await getUserShop(user.id);
+    const shop = await getShopByUserId(user.id);
+
+    if (!shop) {
+        redirect({ href: '/user', locale });
+    }
 
     return (
         <AdminLayout

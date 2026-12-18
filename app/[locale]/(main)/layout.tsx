@@ -7,7 +7,7 @@ export default function MainLayout({ children }: Readonly<{
     return (
         <>
             <MainHeader />
-            <main>
+            <main className="pt-16 lg:pt-18">
                 {children}
             </main>
             <MainFooter />
